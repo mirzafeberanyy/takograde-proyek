@@ -1,0 +1,26 @@
+{
+  "mobilenet_v3_small": {
+    "overall_composition_mae": 15.65,
+    "homogeneity_index_mae": 27.07,
+    "counting_error_percentage": 10.7,
+    "class_mae": {
+      "Dark": 25.87,
+      "Green": 2.58,
+      "Light": 9.38,
+      "Medium": 24.77
+    },
+    "avg_pipeline_latency_ms": 267.24
+  },
+  "efficientnet_b0": {
+    "overall_composition_mae": 15.15,
+    "homogeneity_index_mae": 28.77,
+    "counting_error_percentage": 10.7,
+    "class_mae": {
+      "Dark": 23.37,
+      "Green": 0.77,
+      "Light": 7.72,
+      "Medium": 28.73
+    },
+    "avg_pipeline_latency_ms": 887.21
+  }
+}

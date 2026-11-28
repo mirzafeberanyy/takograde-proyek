@@ -1,0 +1,100 @@
+{
+  "MobileNetV3-Small": {
+    "test_accuracy": 99.49,
+    "macro_f1": 99.42,
+    "macro_precision": 99.41,
+    "macro_recall": 99.43,
+    "per_class_f1": {
+      "Dark": 99.17,
+      "Green": 100.0,
+      "Light": 99.65,
+      "Medium": 98.86
+    },
+    "confusion_matrix": [
+      [
+        120,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        189,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        141,
+        1
+      ],
+      [
+        1,
+        0,
+        0,
+        130
+      ]
+    ],
+    "classes": [
+      "Dark",
+      "Green",
+      "Light",
+      "Medium"
+    ],
+    "parameters_m": 1.52,
+    "model_size_mb": 5.93,
+    "latency_ms_per_bean": 7.72,
+    "training_time_sec": 367.47,
+    "best_val_acc": 99.5016611295681
+  },
+  "EfficientNet-B0": {
+    "test_accuracy": 99.49,
+    "macro_f1": 99.45,
+    "macro_precision": 99.42,
+    "macro_recall": 99.49,
+    "per_class_f1": {
+      "Dark": 99.17,
+      "Green": 99.73,
+      "Light": 99.65,
+      "Medium": 99.24
+    },
+    "confusion_matrix": [
+      [
+        120,
+        0,
+        0,
+        1
+      ],
+      [
+        1,
+        188,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        141,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        131
+      ]
+    ],
+    "classes": [
+      "Dark",
+      "Green",
+      "Light",
+      "Medium"
+    ],
+    "parameters_m": 4.01,
+    "model_size_mb": 15.59,
+    "latency_ms_per_bean": 31.67,
+    "training_time_sec": 1834.07,
+    "best_val_acc": 99.83388704318938
+  }
+}

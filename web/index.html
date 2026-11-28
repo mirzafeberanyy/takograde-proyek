@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="static/favicon.png">
+    <title>Sangrai Kopi | TakoGrade</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        espresso: {
+                            900: '#0c0704',
+                            800: '#140c08',
+                            700: '#1c120c',
+                            600: '#261810',
+                            500: '#382418',
+                        },
+                        crema: {
+                            300: '#edd5be',
+                            400: '#e5ba8a',
+                            500: '#d4a373',
+                            600: '#b88452',
+                        },
+                        roast: {
+                            green: '#4e9f3d',
+                            light: '#e0a96d',
+                            medium: '#a0522d',
+                            dark: '#3c2a21'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0c0704;
+            color: #f5ede6;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        .glass-panel {
+            background: rgba(28, 18, 12, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 163, 115, 0.15);
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(212, 163, 115, 0.3);
+        }
+
+        .canvas-container {
+            position: relative;
+            user-select: none;
+        }
+
+        .bean-overlay-box {
+            position: absolute;
+            cursor: pointer;
+            transition: all 0.15s ease-in-out;
+            border-radius: 4px;
+        }
+
+        .bean-overlay-box:hover {
+            transform: scale(1.08);
+            box-shadow: 0 0 14px rgba(229, 186, 138, 0.8);
+            z-index: 40 !important;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #382418;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col custom-scrollbar">
+
+    <!-- Top Navigation Header -->
+    <header class="glass-panel border-b border-espresso-600/60 sticky top-0 z-50 ">
+        <div class="max-w-7xl w-full mx-auto px-10 py-2 flex items-center justify-between">
+            <div class="flex items-center space-x-1.5">
+
+                <img src="/static/logoTako.png" alt="Logo TakoGrade"
+                    class="h-20 w-20 shrink-0 object-contain scale-125 -ml-2">
+
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xl font-bold tracking-wider text-crema-400">TakoGrade</span>
+                        <span
+                            class="text-xs px-2 py-0.5 rounded bg-crema-500/10 border border-crema-500/30 text-crema-300 font-mono">v1.0</span>
+                    </div>
+                    <p class="text-xs text-stone-400">Sistem Audit Konsistensi Sangrai Kopi Gayo </p>
+                </div>
+            </div>
+
+            <!-- Quick Status Indicators -->
+            <div class="flex items-center space-x-4 text-xs font-mono">
+                <div id="deviceBadge"
+                    class="px-2.5 py-1 rounded-md bg-espresso-700 border border-espresso-500 text-stone-300 flex items-center space-x-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span>DEVICE: <span id="deviceText" class="text-crema-400">CPU</span></span>
+                </div>
+                <div
+                    class="px-2.5 py-1 rounded-md bg-espresso-700 border border-espresso-500 text-stone-300 flex items-center space-x-1.5">
+                    <span class="w-2 h-2 rounded-full bg-crema-500"></span>
+                    <span>ACTIVE MODEL: <span id="activeModelLabel" class="text-crema-400">MobileNetV3</span></span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-6 space-y-6">
+
+        <!-- Mode Switcher Tabs (Foto Statis vs Video/CCTV Cooling Tray) -->
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-espresso-600/70 pb-3">
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                <button onclick="switchInspectionMode('photo')" id="tabPhoto"
+                    class="px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition bg-crema-500 text-espresso-900 shadow-md flex items-center space-x-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z">
+                        </path>
+                    </svg>
+                    <span>Mode 1: Inspeksi Foto Hamparan</span>
+                </button>
+                <button onclick="switchInspectionMode('video')" id="tabVideo"
+                    class="px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition bg-espresso-800 hover:bg-espresso-700 text-stone-300 border border-espresso-600 flex items-center space-x-2">
+                    <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z">
+                        </path>
+                    </svg>
+                    <span>Mode 2: Kamera Video (CCTV Cooling Tray)</span>
+                    <span
+                        class="px-1.5 py-0.5 rounded text-[10px] bg-rose-500/20 text-rose-300 border border-rose-500/30 font-mono">LIVE
+                        FEED</span>
+                </button>
+            </div>
+            <span class="text-xs font-mono text-stone-400 hidden md:inline">TakoGrade QUALITY ASSURANCE SUITE</span>
+        </div>
+
+        <!-- Video / CCTV Cooling Tray Panel (Visible when Mode 2 is active) -->
+        <section id="videoInspectionPanel"
+            class="hidden glass-panel rounded-xl p-5 shadow-2xl space-y-4 border border-rose-500/30">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-espresso-600/50 pb-3">
+                <div class="flex items-center space-x-2.5">
+                    <span class="w-3 h-3 rounded-full bg-rose-500 animate-pulse"></span>
+                    <div>
+                        <h2 class="text-sm font-bold tracking-wider text-crema-400 uppercase font-mono">CCTV INSPEKSI:
+                            COOLING TRAY BED #01</h2>
+                        <p class="text-xs text-stone-400">Pemantauan visual hamparan biji kopi pasca-sangrai secara
+                            dinamis</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-3 text-xs font-mono">
+                    <span id="videoLiveTime"
+                        class="text-crema-300 bg-espresso-900 px-2.5 py-1 rounded border border-espresso-700">2026-11-18
+                        13:30:00</span>
+                    <span
+                        class="text-emerald-400 bg-emerald-950/40 px-2 py-1 rounded border border-emerald-500/30">1080p
+                        | 30 FPS</span>
+                </div>
+            </div>
+
+            <!-- Video Player with Industrial OSD -->
+            <div
+                class="relative bg-black rounded-xl overflow-hidden border border-espresso-700 shadow-inner max-h-[460px] flex items-center justify-center">
+                <video id="inspectionVideo" playsinline loop muted crossorigin="anonymous"
+                    class="w-full max-h-[460px] object-contain bg-black">
+                </video>
+
+                <!-- Industrial Crosshair / Grid Overlay -->
+                <div class="absolute inset-0 pointer-events-none flex flex-col justify-between p-4">
+                    <div class="flex justify-between items-start text-[11px] font-mono text-crema-300/80">
+                        <div class="bg-black/60 px-2.5 py-1 rounded backdrop-blur-sm border border-white/10">
+                            <span>CAM-01 [OVERHEAD COOLING BED]</span>
+                        </div>
+                        <div class="bg-black/60 px-2.5 py-1 rounded backdrop-blur-sm border border-white/10 text-right">
+                            <span>ILLUMINATION: 5500K CRI 98</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-end text-[11px] font-mono text-stone-400">
+                        <div class="bg-black/60 px-2.5 py-1 rounded backdrop-blur-sm border border-white/10">
+                            <span id="videoResolutionTag">FPS: 30.0 | STATUS: ACTIVE</span>
+                        </div>
+                        <div
+                            class="bg-black/60 px-2.5 py-1 rounded backdrop-blur-sm border border-white/10 text-emerald-400">
+                            <span>● STREAMING ONLINE</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Video Loading / Placeholder -->
+                <div id="videoPlaceholder"
+                    class="absolute inset-0 bg-espresso-950/90 flex flex-col items-center justify-center space-y-2 text-center p-6">
+                    <svg class="w-12 h-12 text-crema-500/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                            d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z">
+                        </path>
+                    </svg>
+                    <p class="text-sm font-semibold text-crema-300 font-mono">Pilih video sampel sangrai dari daftar di
+                        bawah atau unggah file video</p>
+                    <p class="text-xs text-stone-400">Mendukung format video MP4, WebM, MOV</p>
+                </div>
+            </div>
+
+            <!-- Video Controls & Quick Actions (Grid with strict alignment & matching heights) -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end pt-2">
+
+                <!-- Video Selector Dropdown (Col 1: 5 cols) -->
+                <div class="md:col-span-5 flex flex-col space-y-1.5">
+                    <label
+                        class="text-xs font-semibold uppercase tracking-wider text-crema-400/90 flex items-center justify-between">
+                        <span class="flex items-center space-x-1.5">
+                            <svg class="w-3.5 h-3.5 text-crema-400" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10">
+                                </path>
+                            </svg>
+                            <span>Pilih Video Sampel Sangrai</span>
+                        </span>
+                        <span id="videoCountBadge"
+                            class="text-[10px] text-stone-400 font-mono bg-espresso-800 px-2 py-0.5 rounded border border-espresso-700">0
+                            Video</span>
+                    </label>
+                    <select id="videoSelect" onchange="onSelectVideoSample(this.value)"
+                        class="h-10 w-full bg-espresso-800 hover:bg-espresso-700 border border-espresso-600 rounded-lg px-3 text-xs text-crema-300 font-mono focus:outline-none focus:border-crema-500 transition">
+                        <option value="">-- Memuat Video Sampel... --</option>
+                    </select>
+                </div>
+
+                <!-- Custom Video Upload (Col 2: 3 cols) -->
+                <div class="md:col-span-3 flex flex-col space-y-1.5">
+                    <label
+                        class="text-xs font-semibold uppercase tracking-wider text-crema-400/90 flex items-center justify-between">
+                        <span class="flex items-center space-x-1.5">
+                            <svg class="w-3.5 h-3.5 text-crema-400" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                            </svg>
+                            <span>Unggah Video</span>
+                        </span>
+                        <span class="text-[10px] text-stone-500 font-mono">MP4/WEBM</span>
+                    </label>
+                    <input type="file" id="videoFileInput" accept="video/*" class="hidden"
+                        onchange="handleCustomVideoUpload(event)">
+                    <button onclick="document.getElementById('videoFileInput').click()"
+                        class="h-10 w-full px-3 rounded-lg bg-espresso-800 hover:bg-espresso-700 border border-espresso-500 text-xs text-stone-300 font-mono transition flex items-center justify-center space-x-2">
+                        <svg class="w-4 h-4 text-crema-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12">
+                            </path>
+                        </svg>
+                        <span>Pilih Berkas Video</span>
+                    </button>
+                </div>
+
+                <!-- Main Action: Capture & Audit Button (Col 3: 4 cols) -->
+                <div class="md:col-span-4 flex flex-col space-y-1.5">
+                    <label
+                        class="text-xs font-semibold uppercase tracking-wider text-crema-400/90 flex items-center justify-between">
+                        <span class="flex items-center space-x-1.5">
+                            <svg class="w-3.5 h-3.5 text-crema-400" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                            <span>Aksi Audit Frame</span>
+                        </span>
+                        <span class="text-[10px] text-emerald-400 font-mono">REAL-TIME</span>
+                    </label>
+                    <div class="flex items-center space-x-2 h-10">
+                        <button onclick="captureAndAuditVideoFrame()" id="btnCaptureFrame"
+                            class="h-10 flex-1 px-4 rounded-lg bg-gradient-to-r from-crema-600 to-crema-500 hover:from-crema-500 hover:to-crema-400 text-espresso-900 font-bold text-xs uppercase tracking-wider shadow-lg flex items-center justify-center space-x-2 transition">
+                            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z">
+                                </path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
+                            <span>Audit Frame</span>
+                        </button>
+                        <button onclick="toggleAutoAudit()" id="btnAutoAudit" title="Audit Otomatis Setiap 4 Detik"
+                            class="h-10 px-3 rounded-lg bg-espresso-800 hover:bg-espresso-700 border border-espresso-600 text-xs font-mono text-stone-300 transition shrink-0 flex items-center justify-center">
+                            <span>Auto [OFF]</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Control Bar (Target Roast, Model Selector, Homogeneity Threshold) -->
+        <section class="glass-panel rounded-xl p-5 shadow-2xl space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-end">
+
+                <!-- Target Roast Selector (Col 1: 4 cols) -->
+                <div class="md:col-span-4 flex flex-col space-y-1.5">
+                    <label
+                        class="text-xs font-semibold uppercase tracking-wider text-crema-400/90 flex items-center space-x-1.5">
+                        <svg class="w-3.5 h-3.5 text-crema-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span>Target Tingkat Sangrai</span>
+                    </label>
+                    <div class="h-10 flex p-1 bg-espresso-800 rounded-lg border border-espresso-600">
+                        <button onclick="setTargetRoast('Light')" id="btnLight"
+                            class="flex-1 text-xs font-medium rounded-md transition text-stone-400 hover:text-white flex items-center justify-center">
+                            Light
+                        </button>
+                        <button onclick="setTargetRoast('Medium')" id="btnMedium"
+                            class="flex-1 text-xs font-medium rounded-md transition bg-crema-500 text-espresso-900 font-bold shadow-md flex items-center justify-center">
+                            Medium
+                        </button>
+                        <button onclick="setTargetRoast('Dark')" id="btnDark"
+                            class="flex-1 text-xs font-medium rounded-md transition text-stone-400 hover:text-white flex items-center justify-center">
+                            Dark
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Model Architecture Selector (Col 2: 4 cols) -->
+                <div class="md:col-span-4 flex flex-col space-y-1.5">
+                    <label
+                        class="text-xs font-semibold uppercase tracking-wider text-crema-400/90 flex items-center space-x-1.5">
+                        <svg class="w-3.5 h-3.5 text-crema-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z">
+                            </path>
+                        </svg>
+                        <span>Arsitektur Model CNN</span>
+                    </label>
+                    <div class="h-10 flex p-1 bg-espresso-800 rounded-lg border border-espresso-600">
+                        <button onclick="setModel('mobilenet_v3_small')" id="btnMobileNet"
+                            class="flex-1 text-xs font-medium rounded-md transition bg-crema-500 text-espresso-900 font-bold shadow-md flex items-center justify-center">
+                            MobileNetV3 (5.8 ms)
+                        </button>
+                        <button onclick="setModel('efficientnet_b0')" id="btnEfficientNet"
+                            class="flex-1 text-xs font-medium rounded-md transition text-stone-400 hover:text-white flex items-center justify-center">
+                            EfficientNet-B0 (100%)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Homogeneity Threshold (Col 3: 4 cols) -->
+                <div class="md:col-span-4 flex flex-col space-y-1.5">
+                    <div class="flex justify-between items-center text-xs">
+                        <label
+                            class="font-semibold uppercase tracking-wider text-crema-400/90 flex items-center space-x-1.5">
+                            <svg class="w-3.5 h-3.5 text-crema-400" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4">
+                                </path>
+                            </svg>
+                            <span>Ambang Homogenitas</span>
+                        </label>
+                        <span id="thresholdVal" class="font-mono text-crema-300 font-bold text-xs">85%</span>
+                    </div>
+                    <div
+                        class="h-10 px-3.5 bg-espresso-800 rounded-lg border border-espresso-600 flex items-center space-x-3">
+                        <input type="range" id="thresholdSlider" min="60" max="95" value="85"
+                            oninput="updateThreshold(this.value)"
+                            class="w-full accent-crema-500 bg-espresso-900 cursor-pointer h-2 rounded-lg">
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Bottom Row: Photo Test Samples & Action Buttons -->
+            <div id="photoControlsBar"
+                class="pt-3 border-t border-espresso-600/50 flex flex-wrap items-center justify-between gap-4">
+
+                <!-- Quick Sample Test Buttons -->
+                <div class="flex items-center space-x-2 flex-wrap gap-y-2">
+                    <span class="text-xs font-mono text-stone-400 font-semibold mr-1">UJI SAMPEL CEPAT:</span>
+                    <button onclick="loadSampleBed('bed_001')"
+                        class="h-8 px-3 rounded-lg bg-espresso-800 hover:bg-espresso-700 border border-crema-500/30 text-xs text-crema-300 transition flex items-center space-x-1">
+                        <span>Sampel 1 (Medium)</span>
+                    </button>
+                    <button onclick="loadSampleBed('bed_006')"
+                        class="h-8 px-3 rounded-lg bg-espresso-800 hover:bg-espresso-700 border border-crema-500/30 text-xs text-crema-300 transition flex items-center space-x-1">
+                        <span>Sampel 2 (Dark)</span>
+                    </button>
+                    <button onclick="loadSampleBed('bed_010')"
+                        class="h-8 px-3 rounded-lg bg-red-950/50 hover:bg-red-900/50 border border-red-500/40 text-xs text-red-300 transition flex items-center space-x-1">
+                        <span>Sampel 3 (Anomali Green)</span>
+                    </button>
+                    <button onclick="loadDenseSample('dense_light_001', 'Light')"
+                        class="h-8 px-3 rounded-lg bg-amber-950/60 hover:bg-amber-900/60 border border-amber-500/40 text-xs text-amber-200 transition flex items-center space-x-1">
+                        <span>Sampel 4 (Dense Light)</span>
+                    </button>
+                </div>
+
+                <!-- Custom Image Upload & Compare Buttons -->
+                <div class="flex items-center space-x-3">
+                    <input type="file" id="fileInput" accept="image/*" class="hidden"
+                        onchange="handleFileUpload(event)">
+                    <button onclick="document.getElementById('fileInput').click()"
+                        class="h-9 px-4 rounded-lg bg-gradient-to-r from-crema-600 to-crema-500 hover:from-crema-500 hover:to-crema-400 text-espresso-900 font-bold text-xs uppercase tracking-wider shadow-md flex items-center space-x-2 transition">
+                        <svg class="w-4 h-4 text-espresso-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z">
+                            </path>
+                        </svg>
+                        <span>Unggah Foto Hamparan</span>
+                    </button>
+                    <button onclick="runComparisonModal()" id="btnCompareModels"
+                        class="h-9 px-3.5 rounded-lg bg-espresso-800 hover:bg-espresso-700 border border-espresso-500 text-xs text-stone-300 transition flex items-center space-x-1.5">
+                        <svg class="w-4 h-4 text-crema-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z">
+                            </path>
+                        </svg>
+                        <span>Komparasi 2 Model</span>
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Loading State Indicator -->
+        <div id="loadingOverlay" class="hidden glass-panel rounded-xl p-8 text-center space-y-3 border-crema-500/30">
+            <div class="inline-block animate-spin w-8 h-8 border-4 border-crema-500 border-t-transparent rounded-full">
+            </div>
+            <p class="text-sm font-semibold text-crema-400 tracking-wide font-mono">MENJALANKAN PIPELINE PCD WATERSHED &
+                INFERENSI CNN...</p>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div id="resultsGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- LEFT COLUMN: Interactive Bean Visualizer Canvas -->
+            <div class="lg:col-span-7 glass-panel rounded-xl p-5 shadow-2xl flex flex-col space-y-4">
+                <div class="flex justify-between items-center border-b border-espresso-600/50 pb-3">
+                    <div>
+                        <h2 class="text-sm font-bold tracking-wider text-crema-400 uppercase">Kanvas Inspeksi Biji Kopi
+                        </h2>
+                        <p class="text-xs text-stone-400">Arahkan kursor atau klik pada biji kopi untuk inspeksi mikro
+                        </p>
+                    </div>
+                    <div class="flex items-center space-x-2 text-xs">
+                        <button onclick="toggleOverlay('boxes')" id="toggleBoxesBtn"
+                            class="px-2 py-1 rounded bg-crema-500/20 border border-crema-500/40 text-crema-300 font-mono">
+                            Kotak [ON]
+                        </button>
+                        <button onclick="toggleOverlay('original')" id="toggleOrigBtn"
+                            class="px-2 py-1 rounded bg-espresso-800 border border-espresso-600 text-stone-400 font-mono">
+                            Foto Asli
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Canvas & Image Display Area -->
+                <div
+                    class="flex-1 flex items-center justify-center bg-espresso-900/80 rounded-lg border border-espresso-700 p-2 overflow-hidden min-h-[460px] relative">
+                    <div id="canvasWrapper" class="canvas-container relative max-w-full">
+                        <img id="mainImage" src="" alt="Hamparan Kopi"
+                            class="max-h-[520px] w-auto rounded shadow-inner block">
+                        <!-- Overlay Container for Interactive Bounding Boxes -->
+                        <div id="boxesContainer" class="absolute inset-0 pointer-events-auto"></div>
+                    </div>
+
+                    <!-- Placeholder when no image is loaded yet -->
+                    <div id="emptyPlaceholder" class="text-center py-16 space-y-2">
+                        <p class="text-stone-400 text-sm">Belum ada foto hamparan yang dimuat.</p>
+                        <p class="text-xs text-stone-500">Pilih salah satu sampel di atas atau unggah foto kopi nampan.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Floating Micro Inspection Card -->
+                <div id="inspectionCard"
+                    class="glass-panel p-4 rounded-xl border border-crema-500/30 space-y-3 transition-all duration-200">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <img id="inspectThumb" src="" alt="Bean Thumbnail"
+                                class="w-12 h-12 rounded-lg border border-crema-500/40 bg-espresso-900 object-cover shadow-sm">
+                            <div>
+                                <div class="flex items-center space-x-2">
+                                    <span id="inspectId" class="text-sm font-bold font-mono text-crema-300">Biji
+                                        #--</span>
+                                    <span id="inspectBadge"
+                                        class="text-xs px-2.5 py-0.5 rounded font-bold uppercase shadow-sm border bg-stone-800 text-stone-100 border-stone-500 font-mono">---</span>
+                                </div>
+                                <p class="text-xs text-stone-400 font-mono mt-0.5">Confidence: <span id="inspectConf"
+                                        class="text-crema-300 font-bold">--%</span></p>
+                            </div>
+                        </div>
+                        <div class="text-right text-xs font-mono text-stone-400 space-y-0.5">
+                            <p>Luas: <span id="inspectArea" class="text-stone-300 font-semibold">-- px</span></p>
+                            <p>Sirkularitas: <span id="inspectCirc" class="text-stone-300 font-semibold">--</span></p>
+                        </div>
+                    </div>
+
+                    <!-- Probabilities Distribution Mini Bar with High-Contrast Dark Card -->
+                    <div class="space-y-1.5 pt-1.5 border-t border-espresso-600/50">
+                        <div class="flex justify-between text-[11px] font-mono text-stone-400">
+                            <span>Sebaran Probabilitas Model:</span>
+                        </div>
+                        <div class="grid grid-cols-4 gap-2 text-center text-xs font-mono">
+                            <div class="bg-espresso-800/90 p-2 rounded-lg border border-stone-600/70 shadow-sm">
+                                <div class="text-[10px] text-stone-300 uppercase tracking-wider font-semibold">Dark
+                                </div>
+                                <div id="probDark" class="text-sm font-bold text-white mt-0.5 font-mono">--%</div>
+                            </div>
+                            <div class="bg-espresso-800/90 p-2 rounded-lg border border-amber-600/40 shadow-sm">
+                                <div class="text-[10px] text-amber-300 uppercase tracking-wider font-semibold">Medium
+                                </div>
+                                <div id="probMedium" class="text-sm font-bold text-crema-300 mt-0.5 font-mono">--%</div>
+                            </div>
+                            <div class="bg-espresso-800/90 p-2 rounded-lg border border-yellow-500/40 shadow-sm">
+                                <div class="text-[10px] text-amber-200 uppercase tracking-wider font-semibold">Light
+                                </div>
+                                <div id="probLight" class="text-sm font-bold text-amber-200 mt-0.5 font-mono">--%</div>
+                            </div>
+                            <div class="bg-espresso-800/90 p-2 rounded-lg border border-emerald-500/40 shadow-sm">
+                                <div class="text-[10px] text-emerald-400 uppercase tracking-wider font-semibold">Green
+                                </div>
+                                <div id="probGreen" class="text-sm font-bold text-emerald-300 mt-0.5 font-mono">--%
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RIGHT COLUMN: Batch Consistency & QC Audit Report -->
+            <div class="lg:col-span-5 space-y-6">
+
+                <!-- Overall Status Banner -->
+                <div id="statusBanner"
+                    class="glass-panel p-5 rounded-xl border border-crema-500/30 text-center space-y-1.5 shadow-2xl">
+                    <span id="verdictBadgeText"
+                        class="text-[11px] font-mono font-bold tracking-widest uppercase px-2.5 py-0.5 rounded bg-crema-500/20 text-crema-400 border border-crema-500/30">
+                        STATUS AUDIT
+                    </span>
+                    <h3 id="decisionStatusText" class="text-lg font-bold text-crema-300 tracking-wide">
+                        Menunggu Analisis Foto
+                    </h3>
+                    <p id="decisionSubText" class="text-xs text-stone-400">
+                        Pilih foto untuk memulai kalkulasi homogenitas batch.
+                    </p>
+                </div>
+
+                <!-- Critical Defect Alert Box (Hidden unless Green bean found) -->
+                <div id="greenAlertBox"
+                    class="hidden bg-red-950/60 border border-red-500/60 rounded-xl p-4 text-xs space-y-1 shadow-lg">
+                    <div class="flex items-center space-x-2 text-red-400 font-bold">
+                        <span>[PERINGATAN ANOMALI KRITIS]</span>
+                    </div>
+                    <p class="text-stone-300">
+                        Terdeteksi kontaminasi <span id="greenCountAlert" class="font-bold text-red-400">0</span> biji
+                        mentah (Green) dalam batch. Kopi harus disortir sebelum pengemasan untuk mencegah defect rasa
+                        asam sepat.
+                    </p>
+                </div>
+
+                <!-- Homogeneity Radial Speedometer & Composition -->
+                <div class="glass-panel p-5 rounded-xl space-y-5">
+                    <div class="flex justify-between items-center border-b border-espresso-600/50 pb-2">
+                        <h3 class="text-xs font-bold font-mono tracking-wider text-crema-400 uppercase">Metrik
+                            Konsistensi Batch</h3>
+                        <span id="totalBeansLabel"
+                            class="text-xs font-mono text-stone-300 bg-espresso-800 px-2 py-0.5 rounded">Total: 0
+                            Biji</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 items-center">
+                        <!-- Donut / Radial Chart for Target Homogeneity -->
+                        <div class="relative flex flex-col items-center justify-center">
+                            <div class="w-32 h-32 relative">
+                                <canvas id="gaugeCanvas"></canvas>
+                                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                                    <span id="gaugeValue" class="text-2xl font-bold font-mono text-crema-400">0%</span>
+                                    <span class="text-[10px] uppercase font-mono text-stone-400">Target (<span
+                                            id="gaugeTargetName">Med</span>)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Entropy & Deviation Stats -->
+                        <div class="space-y-2 text-xs font-mono">
+                            <div class="bg-espresso-800/80 p-2.5 rounded border border-espresso-600/60">
+                                <div class="text-stone-400 text-[11px]">Indeks Entropi (Shannon):</div>
+                                <div id="entropyVal" class="text-sm font-bold text-crema-300">0%</div>
+                            </div>
+                            <div class="bg-espresso-800/80 p-2.5 rounded border border-espresso-600/60">
+                                <div class="text-stone-400 text-[11px]">Durasi Pipeline:</div>
+                                <div id="timingVal" class="text-sm font-bold text-crema-300">0 ms</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Composition Progress Bars -->
+                    <div class="space-y-3 pt-2">
+                        <label class="text-xs font-mono text-stone-400 uppercase tracking-wider">Sebaran Komposisi
+                            Batch:</label>
+
+                        <!-- Medium -->
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs font-mono">
+                                <span class="text-crema-300 flex items-center space-x-1.5 font-medium">
+                                    <span
+                                        class="w-2.5 h-2.5 rounded-full bg-roast-medium border border-amber-600"></span>
+                                    <span>Medium Roast</span>
+                                </span>
+                                <span id="barPctMedium" class="text-stone-200 font-bold">0% (0)</span>
+                            </div>
+                            <div
+                                class="h-2.5 bg-espresso-800 rounded-full overflow-hidden p-0.5 border border-espresso-700">
+                                <div id="barWidthMedium"
+                                    class="h-full bg-roast-medium rounded-full transition-all duration-500"
+                                    style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Dark (High-Contrast Gradient & Visible Outline) -->
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs font-mono">
+                                <span class="text-stone-200 flex items-center space-x-1.5 font-medium">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-stone-500 border border-stone-400"></span>
+                                    <span>Dark Roast</span>
+                                </span>
+                                <span id="barPctDark" class="text-stone-200 font-bold">0% (0)</span>
+                            </div>
+                            <div
+                                class="h-2.5 bg-espresso-800 rounded-full overflow-hidden p-0.5 border border-espresso-700">
+                                <div id="barWidthDark"
+                                    class="h-full bg-gradient-to-r from-stone-600 to-stone-400 rounded-full transition-all duration-500"
+                                    style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Light -->
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs font-mono">
+                                <span class="text-amber-200 flex items-center space-x-1.5 font-medium">
+                                    <span
+                                        class="w-2.5 h-2.5 rounded-full bg-roast-light border border-amber-400"></span>
+                                    <span>Light Roast</span>
+                                </span>
+                                <span id="barPctLight" class="text-stone-200 font-bold">0% (0)</span>
+                            </div>
+                            <div
+                                class="h-2.5 bg-espresso-800 rounded-full overflow-hidden p-0.5 border border-espresso-700">
+                                <div id="barWidthLight"
+                                    class="h-full bg-roast-light rounded-full transition-all duration-500"
+                                    style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Green -->
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs font-mono">
+                                <span class="text-emerald-300 flex items-center space-x-1.5 font-medium">
+                                    <span
+                                        class="w-2.5 h-2.5 rounded-full bg-roast-green border border-emerald-400"></span>
+                                    <span>Green (Anomali)</span>
+                                </span>
+                                <span id="barPctGreen" class="text-stone-200 font-bold">0% (0)</span>
+                            </div>
+                            <div
+                                class="h-2.5 bg-espresso-800 rounded-full overflow-hidden p-0.5 border border-espresso-700">
+                                <div id="barWidthGreen"
+                                    class="h-full bg-roast-green rounded-full transition-all duration-500"
+                                    style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Deviation Breakdown Cards -->
+                    <div class="grid grid-cols-2 gap-3 pt-2 text-xs font-mono">
+                        <div class="bg-espresso-800 p-2.5 rounded-lg border border-espresso-600 text-center">
+                            <span class="text-stone-400 text-[11px]">Under-developed:</span>
+                            <p id="underdevelopedVal" class="text-amber-300 font-bold text-sm">0%</p>
+                        </div>
+                        <div class="bg-espresso-800 p-2.5 rounded-lg border border-espresso-600 text-center">
+                            <span class="text-stone-400 text-[11px]">Over-roasted:</span>
+                            <p id="overroastedVal" class="text-stone-200 font-bold text-sm">0%</p>
+                        </div>
+                    </div>
+
+                    <!-- Export Report Action Buttons (Sprint 6) -->
+                    <div class="pt-3 border-t border-espresso-600/50 space-y-2">
+                        <div
+                            class="flex items-center justify-between text-[11px] font-semibold text-stone-400 uppercase tracking-wider">
+                            <span>Ekspor Hasil Audit:</span>
+                            <span class="text-[10px] text-crema-400/80 font-mono"></span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="downloadReport('pdf')" id="btnExportPdf"
+                                class="py-2.5 px-2 rounded-lg bg-espresso-800 hover:bg-espresso-700 border border-crema-500/40 text-crema-300 font-bold text-xs uppercase tracking-wider transition flex items-center justify-center space-x-1.5 shadow-md">
+                                <svg class="w-4 h-4 text-crema-400 flex-shrink-0" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                                    </path>
+                                </svg>
+                                <span>Unduh PDF</span>
+                            </button>
+                            <button onclick="downloadReport('card')" id="btnExportCard"
+                                class="py-2.5 px-2 rounded-lg bg-espresso-800 hover:bg-espresso-700 border border-crema-500/40 text-crema-300 font-bold text-xs uppercase tracking-wider transition flex items-center justify-center space-x-1.5 shadow-md">
+                                <svg class="w-4 h-4 text-crema-400 flex-shrink-0" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z">
+                                    </path>
+                                </svg>
+                                <span>Unduh PNG</span>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Model Comparison Modal -->
+    <div id="comparisonModal"
+        class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-6">
+        <div class="glass-panel max-w-3xl w-full rounded-2xl border border-crema-500/30 shadow-2xl max-h-[90vh] flex flex-col overflow-hidden bg-espresso-950/95">
+            <!-- Modal Header (Fixed) -->
+            <div class="flex justify-between items-center p-5 border-b border-espresso-600/80 flex-shrink-0 bg-espresso-900/60">
+                <h3 class="text-sm font-bold tracking-wider text-crema-400 uppercase font-mono">Komparasi Langsung 2 Model & Bukti Akurasi</h3>
+                <button onclick="closeComparisonModal()" class="text-stone-400 hover:text-white text-lg font-bold transition">✕</button>
+            </div>
+
+            <!-- Modal Body (Scrollable) -->
+            <div id="comparisonContent" class="p-5 overflow-y-auto space-y-5 text-xs font-mono flex-1">
+                <!-- 2 Model Grid Comparison -->
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- MobileNetV3 Box -->
+                    <div class="bg-espresso-800/90 p-4 rounded-xl border border-crema-500/30 space-y-2">
+                        <div class="flex justify-between items-center border-b border-espresso-600 pb-1.5">
+                            <span class="font-bold text-crema-300 text-sm">MobileNetV3-Small</span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">5.8 ms/biji</span>
+                        </div>
+                        <p>Homogenitas: <span id="compM1Homogeneity" class="text-crema-400 font-bold">--%</span></p>
+                        <p>Total Pipeline: <span id="compM1Time" class="text-stone-300 font-bold">-- ms</span></p>
+                        <p>Status: <span id="compM1Status" class="text-stone-300">--</span></p>
+                    </div>
+
+                    <!-- EfficientNet-B0 Box -->
+                    <div class="bg-espresso-800/90 p-4 rounded-xl border border-crema-500/30 space-y-2">
+                        <div class="flex justify-between items-center border-b border-espresso-600 pb-1.5">
+                            <span class="font-bold text-crema-300 text-sm">EfficientNet-B0</span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-400 font-bold">21.8 ms/biji</span>
+                        </div>
+                        <p>Homogenitas: <span id="compM2Homogeneity" class="text-crema-400 font-bold">--%</span></p>
+                        <p>Total Pipeline: <span id="compM2Time" class="text-stone-300 font-bold">-- ms</span></p>
+                        <p>Status: <span id="compM2Status" class="text-stone-300">--</span></p>
+                    </div>
+                </div>
+
+                <!-- Academic Proofs Accordion -->
+                <div class="border-t border-espresso-600/60 pt-3">
+                    <button onclick="toggleAcademicCharts()"
+                        class="w-full py-2.5 px-3 rounded-lg bg-crema-600/20 hover:bg-crema-600/30 border border-crema-500/40 text-crema-300 font-bold text-xs flex justify-between items-center transition shadow-sm">
+                        <span>BUKTI AKURASI AKADEMIK (KURVA TRAINING/VAL & CONFUSION MATRIX)</span>
+                        <span id="chartToggleIcon">+ Buka Grafik Ilmiah</span>
+                    </button>
+                    <div id="academicChartsPanel" class="hidden mt-3 space-y-4">
+                        <div class="rounded-xl border border-crema-500/20 p-3 bg-espresso-900/90">
+                            <p class="text-xs text-crema-300 font-bold mb-1.5">1. Kurva Konvergensi Loss & Akurasi (Bukti Bebas Overfitting)</p>
+                            <img src="/static/training_validation_curves.png" alt="Training & Validation Curves" class="w-full rounded-lg shadow-md border border-crema-500/20">
+                            <p class="text-[11px] text-stone-400 mt-1.5 italic">* Kurva validasi konvergen harmonis bersama kurva latih tanpa lonjakan loss, membuktikan model tidak mengalami overfitting.</p>
+                        </div>
+                        <div class="rounded-xl border border-crema-500/20 p-3 bg-espresso-900/90">
+                            <p class="text-xs text-crema-300 font-bold mb-1.5">2. Matriks Kebingungan (Confusion Matrix pada 583 Sampel Test Set Independen)</p>
+                            <img src="/static/confusion_matrix.png" alt="Confusion Matrix" class="w-full rounded-lg shadow-md border border-crema-500/20">
+                            <p class="text-[11px] text-stone-400 mt-1.5 italic">* Uji independen menghasilkan akurasi 99.49% dengan F1-Score 100% pada pendeteksian anomali biji mentah (Green defect).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer (Fixed) -->
+            <div class="p-4 border-t border-espresso-700/80 flex justify-end flex-shrink-0 bg-espresso-900/60">
+                <button onclick="closeComparisonModal()"
+                    class="px-5 py-2 rounded-lg bg-espresso-700 hover:bg-espresso-600 text-xs text-stone-200 font-bold transition shadow-sm">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+                <!-- Application JavaScript Logic -->
+                <script>
+                    let currentTargetRoast = 'Medium';
+                    let currentModel = 'mobilenet_v3_small';
+                    let currentThreshold = 85;
+                    let currentAuditData = null;
+                    let currentImageFile = null;
+                    let viewMode = 'boxes'; // 'boxes' or 'original'
+                    let gaugeChart = null;
+
+                    // Initialize Gauge Chart
+                    function initGauge() {
+                        const ctx = document.getElementById('gaugeCanvas').getContext('2d');
+                        gaugeChart = new Chart(ctx, {
+                            type: 'doughnut',
+                            data: {
+                                datasets: [{
+                                    data: [0, 100],
+                                    backgroundColor: ['#d4a373', '#261810'],
+                                    borderWidth: 0,
+                                    circumference: 240,
+                                    rotation: 240
+                                }]
+                            },
+                            options: {
+                                cutout: '80%',
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: { tooltip: { enabled: false } }
+                            }
+                        });
+                    }
+
+                    function updateGauge(val) {
+                        if (!gaugeChart) return;
+                        const pct = Math.min(100, Math.max(0, val));
+                        const color = pct >= currentThreshold ? '#d4a373' : '#b91c1c';
+                        gaugeChart.data.datasets[0].data = [pct, 100 - pct];
+                        gaugeChart.data.datasets[0].backgroundColor = [color, '#261810'];
+                        gaugeChart.update();
+                        document.getElementById('gaugeValue').textContent = `${pct.toFixed(1)}%`;
+                        document.getElementById('gaugeTargetName').textContent = currentTargetRoast.slice(0, 3);
+                    }
+
+                    function setTargetRoast(roast) {
+                        currentTargetRoast = roast;
+                        ['Light', 'Medium', 'Dark'].forEach(r => {
+                            const btn = document.getElementById(`btn${r}`);
+                            if (r === roast) {
+                                btn.className = 'flex-1 py-1.5 text-xs font-bold rounded-md transition bg-crema-500 text-espresso-900 shadow-md';
+                            } else {
+                                btn.className = 'flex-1 py-1.5 text-xs font-medium rounded-md transition text-stone-400 hover:text-white';
+                            }
+                        });
+                        if (currentImageFile) {
+                            runAudit(currentImageFile);
+                        }
+                    }
+
+                    function setModel(modelName) {
+                        currentModel = modelName;
+                        const m1 = document.getElementById('btnMobileNet');
+                        const m2 = document.getElementById('btnEfficientNet');
+                        const label = document.getElementById('activeModelLabel');
+
+                        if (modelName === 'mobilenet_v3_small') {
+                            m1.className = 'flex-1 py-1.5 text-xs font-bold rounded-md transition bg-crema-500 text-espresso-900 shadow-md';
+                            m2.className = 'flex-1 py-1.5 text-xs font-medium rounded-md transition text-stone-400 hover:text-white';
+                            label.textContent = 'MobileNetV3';
+                        } else {
+                            m2.className = 'flex-1 py-1.5 text-xs font-bold rounded-md transition bg-crema-500 text-espresso-900 shadow-md';
+                            m1.className = 'flex-1 py-1.5 text-xs font-medium rounded-md transition text-stone-400 hover:text-white';
+                            label.textContent = 'EfficientNet-B0';
+                        }
+                        if (currentImageFile) {
+                            runAudit(currentImageFile);
+                        }
+                    }
+
+                    function updateThreshold(val) {
+                        currentThreshold = parseFloat(val);
+                        document.getElementById('thresholdVal').textContent = `${val}%`;
+                        if (currentAuditData) {
+                            renderAuditReport(currentAuditData);
+                        }
+                    }
+
+                    async function loadSampleBed(bedId) {
+                        document.getElementById('loadingOverlay').classList.remove('hidden');
+                        try {
+                            const res = await fetch(`/api/sample-beds/${bedId}`);
+                            const blob = await res.blob();
+                            const file = new File([blob], `${bedId}.jpg`, { type: 'image/jpeg' });
+                            currentImageFile = file;
+                            await runAudit(file);
+                        } catch (err) {
+                            alert(`Gagal memuat sampel ${bedId}: ${err.message}`);
+                        } finally {
+                            document.getElementById('loadingOverlay').classList.add('hidden');
+                        }
+                    }
+
+                    function handleFileUpload(event) {
+                        const file = event.target.files[0];
+                        if (file) {
+                            currentImageFile = file;
+                            runAudit(file);
+                        }
+                    }
+
+                    async function runAudit(file) {
+                        document.getElementById('loadingOverlay').classList.remove('hidden');
+                        document.getElementById('emptyPlaceholder').classList.add('hidden');
+
+                        const formData = new FormData();
+                        formData.append('file', file);
+                        formData.append('target_roast', currentTargetRoast);
+                        formData.append('model_name', currentModel);
+                        formData.append('homogeneity_threshold', currentThreshold);
+
+                        try {
+                            const res = await fetch('/api/audit', {
+                                method: 'POST',
+                                body: formData
+                            });
+                            if (!res.ok) throw new Error(await res.text());
+                            const data = await res.json();
+                            currentAuditData = data;
+                            renderAuditReport(data);
+                        } catch (err) {
+                            alert(`Error audit: ${err.message}`);
+                        } finally {
+                            document.getElementById('loadingOverlay').classList.add('hidden');
+                        }
+                    }
+
+                    function renderAuditReport(data) {
+                        // Update Image Display
+                        const mainImg = document.getElementById('mainImage');
+                        mainImg.src = viewMode === 'original' ? data.original_image_b64 : data.annotated_image_b64;
+
+                        mainImg.onload = () => {
+                            renderInteractiveOverlay(data);
+                        };
+
+                        // Update Status Banner
+                        const banner = document.getElementById('statusBanner');
+                        const statusText = document.getElementById('decisionStatusText');
+                        const subText = document.getElementById('decisionSubText');
+                        const badge = document.getElementById('verdictBadgeText');
+
+                        if (data.has_critical_defect) {
+                            banner.className = 'glass-panel p-5 rounded-xl border border-red-500/70 bg-red-950/40 text-center space-y-1.5 shadow-2xl';
+                            badge.className = 'text-[11px] font-mono font-bold tracking-widest uppercase px-2.5 py-0.5 rounded bg-red-500/20 text-red-400 border border-red-500/30';
+                            badge.textContent = 'CRITICAL DEFECT';
+                            statusText.className = 'text-lg font-bold text-red-400 tracking-wide';
+                            statusText.textContent = data.decision_status;
+                            subText.textContent = `Terdeteksi ${data.counts.Green} biji mentah (Green) yang tidak boleh lolos ke kemasan.`;
+                            document.getElementById('greenAlertBox').classList.remove('hidden');
+                            document.getElementById('greenCountAlert').textContent = data.counts.Green;
+                        } else if (data.is_consistent) {
+                            banner.className = 'glass-panel p-5 rounded-xl border border-emerald-500/60 bg-emerald-950/30 text-center space-y-1.5 shadow-2xl';
+                            badge.className = 'text-[11px] font-mono font-bold tracking-widest uppercase px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+                            badge.textContent = 'PASSED (KONSISTEN)';
+                            statusText.className = 'text-lg font-bold text-emerald-400 tracking-wide';
+                            statusText.textContent = data.decision_status;
+                            subText.textContent = `Homogenitas mencapai ${data.homogeneity_index}% (di atas ambang batas ${currentThreshold}%).`;
+                            document.getElementById('greenAlertBox').classList.add('hidden');
+                        } else {
+                            banner.className = 'glass-panel p-5 rounded-xl border border-amber-500/60 bg-amber-950/30 text-center space-y-1.5 shadow-2xl';
+                            badge.className = 'text-[11px] font-mono font-bold tracking-widest uppercase px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30';
+                            badge.textContent = 'FAILED (PERLU SORTIR)';
+                            statusText.className = 'text-lg font-bold text-amber-400 tracking-wide';
+                            statusText.textContent = data.decision_status;
+                            subText.textContent = `Homogenitas ${data.homogeneity_index}% belum memenuhi ambang batas ${currentThreshold}%.`;
+                            document.getElementById('greenAlertBox').classList.add('hidden');
+                        }
+
+                        // Update Metrics
+                        document.getElementById('totalBeansLabel').textContent = `Total: ${data.total_beans} Biji`;
+                        updateGauge(data.homogeneity_index);
+                        document.getElementById('entropyVal').textContent = `${data.entropy_index}%`;
+                        document.getElementById('timingVal').textContent = `${data.timing_ms.total_pipeline_ms} ms`;
+
+                        // Update Progress Bars
+                        ['Medium', 'Dark', 'Light', 'Green'].forEach(cls => {
+                            const pct = data.percentages[cls] || 0;
+                            const cnt = data.counts[cls] || 0;
+                            document.getElementById(`barPct${cls}`).textContent = `${pct}% (${cnt})`;
+                            document.getElementById(`barWidth${cls}`).style.width = `${pct}%`;
+                        });
+
+                        // Update Deviation
+                        document.getElementById('underdevelopedVal').textContent = `${data.deviation_analysis.underdeveloped_percentage}%`;
+                        document.getElementById('overroastedVal').textContent = `${data.deviation_analysis.overroasted_percentage}%`;
+
+                        // Select first bean in micro inspector
+                        if (data.beans && data.beans.length > 0) {
+                            inspectBean(data.beans[0]);
+                        }
+                    }
+
+                    function renderInteractiveOverlay(data) {
+                        const container = document.getElementById('boxesContainer');
+                        container.innerHTML = '';
+                        if (viewMode === 'original' || !data.beans) return;
+
+                        const img = document.getElementById('mainImage');
+                        const scaleX = img.clientWidth / data.image_dims.width;
+                        const scaleY = img.clientHeight / data.image_dims.height;
+
+                        data.beans.forEach(b => {
+                            const [bx, by, bw, bh] = b.bbox;
+                            const box = document.createElement('div');
+                            box.className = 'bean-overlay-box';
+                            box.style.left = `${bx * scaleX}px`;
+                            box.style.top = `${by * scaleY}px`;
+                            box.style.width = `${bw * scaleX}px`;
+                            box.style.height = `${bh * scaleY}px`;
+                            box.style.border = `2px solid ${b.hex_color}`;
+                            box.style.backgroundColor = `${b.hex_color}22`;
+
+                            box.title = `#${b.bean_id} ${b.predicted_class} (${b.confidence}%)`;
+                            box.onclick = () => inspectBean(b);
+                            box.onmouseenter = () => inspectBean(b);
+
+                            container.appendChild(box);
+                        });
+                    }
+
+                    function inspectBean(bean) {
+                        document.getElementById('inspectId').textContent = `Biji #${bean.bean_id}`;
+                        const badge = document.getElementById('inspectBadge');
+                        badge.textContent = bean.predicted_class;
+                        badge.removeAttribute('style');
+                        badge.className = "text-xs px-2.5 py-0.5 rounded font-bold uppercase shadow-sm border font-mono";
+                        if (bean.predicted_class === 'Dark') {
+                            badge.classList.add('bg-stone-800', 'text-stone-100', 'border-stone-500');
+                        } else if (bean.predicted_class === 'Medium') {
+                            badge.classList.add('bg-amber-900/70', 'text-amber-200', 'border-amber-600/60');
+                        } else if (bean.predicted_class === 'Light') {
+                            badge.classList.add('bg-yellow-950/70', 'text-amber-200', 'border-amber-500/50');
+                        } else {
+                            badge.classList.add('bg-emerald-950/70', 'text-emerald-300', 'border-emerald-500/60');
+                        }
+
+                        document.getElementById('inspectConf').textContent = `${bean.confidence}%`;
+                        document.getElementById('inspectArea').textContent = `${Math.round(bean.area)} px`;
+                        document.getElementById('inspectCirc').textContent = `${bean.circularity}`;
+                        document.getElementById('inspectThumb').src = bean.thumbnail_b64 || '';
+
+                        document.getElementById('probDark').textContent = `${bean.probabilities.Dark}%`;
+                        document.getElementById('probMedium').textContent = `${bean.probabilities.Medium}%`;
+                        document.getElementById('probLight').textContent = `${bean.probabilities.Light}%`;
+                        document.getElementById('probGreen').textContent = `${bean.probabilities.Green}%`;
+                    }
+
+                    function toggleOverlay(mode) {
+                        if (mode === 'boxes') {
+                            viewMode = viewMode === 'boxes' ? 'original' : 'boxes';
+                        } else {
+                            viewMode = viewMode === 'original' ? 'boxes' : 'original';
+                        }
+                        if (currentAuditData) {
+                            renderAuditReport(currentAuditData);
+                        }
+                    }
+
+                    async function runComparisonModal() {
+                        if (!currentImageFile) {
+                            alert("Silakan pilih sampel atau unggah foto terlebih dahulu.");
+                            return;
+                        }
+                        document.getElementById('comparisonModal').classList.remove('hidden');
+                        const formData = new FormData();
+                        formData.append('file', currentImageFile);
+                        formData.append('target_roast', currentTargetRoast);
+                        formData.append('homogeneity_threshold', currentThreshold);
+
+                        try {
+                            const res = await fetch('/api/compare-models', {
+                                method: 'POST',
+                                body: formData
+                            });
+                            const data = await res.json();
+                            document.getElementById('compM1Homogeneity').textContent = `${data.mobilenet.homogeneity_index}%`;
+                            document.getElementById('compM1Time').textContent = `${data.mobilenet.timing_ms.total_pipeline_ms} ms`;
+                            document.getElementById('compM1Status').textContent = data.mobilenet.decision_status;
+
+                            document.getElementById('compM2Homogeneity').textContent = `${data.efficientnet.homogeneity_index}%`;
+                            document.getElementById('compM2Time').textContent = `${data.efficientnet.timing_ms.total_pipeline_ms} ms`;
+                            document.getElementById('compM2Status').textContent = data.efficientnet.decision_status;
+                        } catch (err) {
+                            alert(`Error komparasi: ${err.message}`);
+                        }
+                    }
+
+                    function closeComparisonModal() {
+                        document.getElementById('comparisonModal').classList.add('hidden');
+                    }
+
+                    function toggleAcademicCharts() {
+                        const panel = document.getElementById('academicChartsPanel');
+                        const icon = document.getElementById('chartToggleIcon');
+                        if (panel.classList.contains('hidden')) {
+                            panel.classList.remove('hidden');
+                            icon.textContent = '- Tutup Grafik Ilmiah';
+                        } else {
+                            panel.classList.add('hidden');
+                            icon.textContent = '+ Buka Grafik Ilmiah';
+                        }
+                    }
+
+                    async function loadDenseSample(bedId, targetRoast) {
+                        setTargetRoast(targetRoast);
+                        await loadSampleBed(bedId);
+                    }
+
+                    async function downloadReport(type) {
+                        if (!currentImageFile) {
+                            alert("Pilih atau unggah sampel gambar hamparan biji kopi terlebih dahulu.");
+                            return;
+                        }
+
+                        const isPdf = type === 'pdf';
+                        const endpoint = isPdf ? '/api/export-pdf' : '/api/export-card';
+                        const btn = document.getElementById(isPdf ? 'btnExportPdf' : 'btnExportCard');
+                        const origHtml = btn.innerHTML;
+
+                        btn.disabled = true;
+                        btn.innerHTML = `<span class="inline-block animate-spin w-3 h-3 border-2 border-crema-400 border-t-transparent rounded-full mr-1"></span> Mengunduh...`;
+
+                        try {
+                            const formData = new FormData();
+                            formData.append('file', currentImageFile);
+                            formData.append('target_roast', currentTargetRoast);
+                            formData.append('model_name', currentModel);
+                            formData.append('homogeneity_threshold', currentThreshold);
+
+                            const res = await fetch(endpoint, {
+                                method: 'POST',
+                                body: formData
+                            });
+
+                            if (!res.ok) {
+                                throw new Error(await res.text());
+                            }
+
+                            const blob = await res.blob();
+                            const url = window.URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.style.display = 'none';
+                            a.href = url;
+                            const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+                            const filename = isPdf
+                                ? `Sertifikat_Mutu_TakoGrade_${currentTargetRoast}_${timestamp}.pdf`
+                                : `Summary_Card_TakoGrade_${currentTargetRoast}_${timestamp}.png`;
+                            a.download = filename;
+                            document.body.appendChild(a);
+                            a.click();
+                            document.body.removeChild(a);
+                            window.URL.revokeObjectURL(url);
+                        } catch (err) {
+                            alert(`Gagal mengekspor laporan: ${err.message}`);
+                        } finally {
+                            btn.innerHTML = origHtml;
+                            btn.disabled = false;
+                        }
+                    }
+
+                    // Video / CCTV Cooling Tray State & Handlers
+                    let currentInspectionMode = 'photo';
+                    let autoAuditInterval = null;
+                    let sampleVideosList = [];
+
+                    function switchInspectionMode(mode) {
+                        currentInspectionMode = mode;
+                        const tabPhoto = document.getElementById('tabPhoto');
+                        const tabVideo = document.getElementById('tabVideo');
+                        const videoPanel = document.getElementById('videoInspectionPanel');
+
+                        if (mode === 'video') {
+                            tabVideo.classList.replace('bg-espresso-800', 'bg-crema-500');
+                            tabVideo.classList.replace('text-stone-300', 'text-espresso-900');
+                            tabVideo.classList.add('shadow-md');
+
+                            tabPhoto.classList.replace('bg-crema-500', 'bg-espresso-800');
+                            tabPhoto.classList.replace('text-espresso-900', 'text-stone-300');
+                            tabPhoto.classList.remove('shadow-md');
+
+                            videoPanel.classList.remove('hidden');
+
+                            const videoEl = document.getElementById('inspectionVideo');
+                            if (!videoEl.src && sampleVideosList.length > 0) {
+                                onSelectVideoSample(sampleVideosList[0].url);
+                            }
+                        } else {
+                            tabPhoto.classList.replace('bg-espresso-800', 'bg-crema-500');
+                            tabPhoto.classList.replace('text-stone-300', 'text-espresso-900');
+                            tabPhoto.classList.add('shadow-md');
+
+                            tabVideo.classList.replace('bg-crema-500', 'bg-espresso-800');
+                            tabVideo.classList.replace('text-espresso-900', 'text-stone-300');
+                            tabVideo.classList.remove('shadow-md');
+
+                            videoPanel.classList.add('hidden');
+                            stopAutoAudit();
+                        }
+                    }
+
+                    async function loadSampleVideosList() {
+                        try {
+                            const res = await fetch('/api/sample-videos');
+                            sampleVideosList = await res.json();
+                            const select = document.getElementById('videoSelect');
+                            const badge = document.getElementById('videoCountBadge');
+
+                            select.innerHTML = '';
+                            badge.textContent = `${sampleVideosList.length} Video`;
+
+                            if (sampleVideosList.length === 0) {
+                                select.innerHTML = '<option value="">(Belum ada video di data/sample_videos)</option>';
+                                return;
+                            }
+
+                            select.innerHTML = '<option value="">-- Pilih Salah Satu Video Sampel --</option>';
+                            sampleVideosList.forEach((v, idx) => {
+                                const opt = document.createElement('option');
+                                opt.value = v.url;
+                                opt.textContent = `[#${idx + 1}] ${v.title} (${v.size_mb} MB)`;
+                                select.appendChild(opt);
+                            });
+                        } catch (err) {
+                            console.error("Gagal memuat daftar video sampel:", err);
+                        }
+                    }
+
+                    function onSelectVideoSample(url) {
+                        if (!url) return;
+                        const videoEl = document.getElementById('inspectionVideo');
+                        const placeholder = document.getElementById('videoPlaceholder');
+                        const select = document.getElementById('videoSelect');
+                        select.value = url;
+
+                        placeholder.classList.add('hidden');
+                        videoEl.src = url;
+                        videoEl.load();
+                        videoEl.play().catch(e => console.log("Auto-play muted wait:", e));
+
+                        const lower = url.toLowerCase();
+                        if (lower.includes('dark')) {
+                            setTargetRoast('Dark');
+                        } else if (lower.includes('light')) {
+                            setTargetRoast('Light');
+                        } else if (lower.includes('medium') || lower.includes('green') || lower.includes('mentah') || lower.includes('kontaminasi')) {
+                            setTargetRoast('Medium');
+                        }
+                    }
+
+                    function handleCustomVideoUpload(event) {
+                        const file = event.target.files[0];
+                        if (!file) return;
+
+                        const videoEl = document.getElementById('inspectionVideo');
+                        const placeholder = document.getElementById('videoPlaceholder');
+                        placeholder.classList.add('hidden');
+
+                        const blobUrl = URL.createObjectURL(file);
+                        videoEl.src = blobUrl;
+                        videoEl.load();
+                        videoEl.play();
+
+                        const fname = file.name.toLowerCase();
+                        if (fname.includes('dark')) setTargetRoast('Dark');
+                        else if (fname.includes('light')) setTargetRoast('Light');
+                        else if (fname.includes('medium') || fname.includes('green') || fname.includes('mentah') || fname.includes('kontaminasi')) setTargetRoast('Medium');
+                    }
+
+                    async function captureAndAuditVideoFrame() {
+                        const videoEl = document.getElementById('inspectionVideo');
+                        if (!videoEl.src || videoEl.videoWidth === 0) {
+                            alert("Silakan pilih atau unggah video terlebih dahulu.");
+                            return;
+                        }
+
+                        const canvas = document.createElement('canvas');
+                        canvas.width = videoEl.videoWidth;
+                        canvas.height = videoEl.videoHeight;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+
+                        canvas.toBlob(async (blob) => {
+                            if (!blob) return;
+                            const file = new File([blob], `cctv_frame_${Date.now()}.jpg`, { type: 'image/jpeg' });
+                            currentImageFile = file;
+                            await runAudit(file);
+                        }, 'image/jpeg', 0.92);
+                    }
+
+                    function toggleAutoAudit() {
+                        const btn = document.getElementById('btnAutoAudit');
+                        if (autoAuditInterval) {
+                            stopAutoAudit();
+                        } else {
+                            autoAuditInterval = setInterval(() => {
+                                captureAndAuditVideoFrame();
+                            }, 4000);
+                            btn.classList.replace('bg-espresso-800', 'bg-rose-900/60');
+                            btn.classList.replace('border-espresso-600', 'border-rose-500/60');
+                            btn.classList.replace('text-stone-300', 'text-rose-200');
+                            btn.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400 inline-block animate-ping mr-1"></span> Auto [ON]`;
+                            captureAndAuditVideoFrame();
+                        }
+                    }
+
+                    function stopAutoAudit() {
+                        if (autoAuditInterval) {
+                            clearInterval(autoAuditInterval);
+                            autoAuditInterval = null;
+                            const btn = document.getElementById('btnAutoAudit');
+                            if (btn) {
+                                btn.classList.replace('bg-rose-900/60', 'bg-espresso-800');
+                                btn.classList.replace('border-rose-500/60', 'border-espresso-600');
+                                btn.classList.replace('text-rose-200', 'text-stone-300');
+                                btn.innerHTML = `<span>Auto [OFF]</span>`;
+                            }
+                        }
+                    }
+
+                    function initClock() {
+                        setInterval(() => {
+                            const el = document.getElementById('videoLiveTime');
+                            if (el) {
+                                const now = new Date();
+                                const pad = n => String(n).padStart(2, '0');
+                                el.textContent = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+                            }
+                        }, 1000);
+                    }
+
+                    window.addEventListener('DOMContentLoaded', () => {
+                        initGauge();
+                        initClock();
+                        loadSampleVideosList();
+                        // Fetch initial status
+                        fetch('/api/health')
+                            .then(r => r.json())
+                            .then(d => {
+                                document.getElementById('deviceText').textContent = d.device.toUpperCase();
+                            });
+                        // Automatically load Sample 1 on initial launch
+                        loadSampleBed('bed_001');
+                    });
+                </script>
+</body>
+
+</html>

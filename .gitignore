@@ -1,0 +1,40 @@
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+venv/
+.venv/
+env/
+.env
+*.env
+
+# IDE & Notebooks Checkpoints
+.vscode/
+.idea/
+.ipynb_checkpoints/
+*.swp
+
+# Raw & Large Datasets (Excluded from Public Repo)
+dataset cofe 1/
+dataset cofe 2/
+data/curated_crops/
+data/sample_videos/
+data/dataset_manifest.json
+data/audit_results/
+data/segmentation_results/
+
+# Scratch, Temporary Scripts, Debug Files & Logs
+scratch/
+*.log
+*.tmp
+*.bak
+
+# Generated Personal Reports, Certificates & Presentation Documents
+reports/Sertifikat_Mutu_*.pdf
+reports/Summary_Card_*.png
+reports/presentation_assets/
+*.docx
+*.pptx
+*.pdf

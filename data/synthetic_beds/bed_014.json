@@ -1,0 +1,392 @@
+{
+  "bed_id": "bed_014",
+  "image_file": "bed_014.jpg",
+  "target_class": "Medium",
+  "total_beans": 37,
+  "counts": {
+    "Dark": 6,
+    "Green": 0,
+    "Light": 7,
+    "Medium": 24
+  },
+  "percentages": {
+    "Dark": 16.22,
+    "Green": 0.0,
+    "Light": 18.92,
+    "Medium": 64.86
+  },
+  "homogeneity_index": 64.86,
+  "status": "PERLU SORTIR",
+  "beans": [
+    {
+      "bean_index": 1,
+      "class": "Medium",
+      "bbox": [
+        267,
+        424,
+        110,
+        122
+      ]
+    },
+    {
+      "bean_index": 2,
+      "class": "Medium",
+      "bbox": [
+        236,
+        186,
+        174,
+        174
+      ]
+    },
+    {
+      "bean_index": 3,
+      "class": "Medium",
+      "bbox": [
+        296,
+        523,
+        146,
+        148
+      ]
+    },
+    {
+      "bean_index": 4,
+      "class": "Medium",
+      "bbox": [
+        71,
+        282,
+        164,
+        207
+      ]
+    },
+    {
+      "bean_index": 5,
+      "class": "Medium",
+      "bbox": [
+        374,
+        324,
+        173,
+        182
+      ]
+    },
+    {
+      "bean_index": 6,
+      "class": "Light",
+      "bbox": [
+        464,
+        125,
+        220,
+        209
+      ]
+    },
+    {
+      "bean_index": 7,
+      "class": "Medium",
+      "bbox": [
+        103,
+        440,
+        181,
+        185
+      ]
+    },
+    {
+      "bean_index": 8,
+      "class": "Medium",
+      "bbox": [
+        423,
+        60,
+        152,
+        144
+      ]
+    },
+    {
+      "bean_index": 9,
+      "class": "Medium",
+      "bbox": [
+        269,
+        328,
+        160,
+        160
+      ]
+    },
+    {
+      "bean_index": 10,
+      "class": "Dark",
+      "bbox": [
+        462,
+        544,
+        128,
+        118
+      ]
+    },
+    {
+      "bean_index": 11,
+      "class": "Dark",
+      "bbox": [
+        413,
+        203,
+        169,
+        174
+      ]
+    },
+    {
+      "bean_index": 12,
+      "class": "Light",
+      "bbox": [
+        241,
+        80,
+        184,
+        184
+      ]
+    },
+    {
+      "bean_index": 13,
+      "class": "Medium",
+      "bbox": [
+        516,
+        298,
+        224,
+        231
+      ]
+    },
+    {
+      "bean_index": 14,
+      "class": "Dark",
+      "bbox": [
+        497,
+        235,
+        165,
+        177
+      ]
+    },
+    {
+      "bean_index": 15,
+      "class": "Medium",
+      "bbox": [
+        84,
+        163,
+        153,
+        130
+      ]
+    },
+    {
+      "bean_index": 16,
+      "class": "Light",
+      "bbox": [
+        512,
+        436,
+        157,
+        189
+      ]
+    },
+    {
+      "bean_index": 17,
+      "class": "Medium",
+      "bbox": [
+        312,
+        212,
+        182,
+        220
+      ]
+    },
+    {
+      "bean_index": 18,
+      "class": "Medium",
+      "bbox": [
+        188,
+        557,
+        180,
+        176
+      ]
+    },
+    {
+      "bean_index": 19,
+      "class": "Medium",
+      "bbox": [
+        157,
+        192,
+        147,
+        169
+      ]
+    },
+    {
+      "bean_index": 20,
+      "class": "Light",
+      "bbox": [
+        323,
+        351,
+        184,
+        191
+      ]
+    },
+    {
+      "bean_index": 21,
+      "class": "Medium",
+      "bbox": [
+        217,
+        285,
+        131,
+        119
+      ]
+    },
+    {
+      "bean_index": 22,
+      "class": "Dark",
+      "bbox": [
+        164,
+        350,
+        229,
+        236
+      ]
+    },
+    {
+      "bean_index": 23,
+      "class": "Light",
+      "bbox": [
+        266,
+        329,
+        227,
+        214
+      ]
+    },
+    {
+      "bean_index": 24,
+      "class": "Dark",
+      "bbox": [
+        387,
+        510,
+        136,
+        158
+      ]
+    },
+    {
+      "bean_index": 25,
+      "class": "Dark",
+      "bbox": [
+        92,
+        367,
+        216,
+        203
+      ]
+    },
+    {
+      "bean_index": 26,
+      "class": "Light",
+      "bbox": [
+        415,
+        440,
+        167,
+        154
+      ]
+    },
+    {
+      "bean_index": 27,
+      "class": "Medium",
+      "bbox": [
+        132,
+        445,
+        260,
+        260
+      ]
+    },
+    {
+      "bean_index": 28,
+      "class": "Medium",
+      "bbox": [
+        216,
+        349,
+        113,
+        125
+      ]
+    },
+    {
+      "bean_index": 29,
+      "class": "Medium",
+      "bbox": [
+        274,
+        298,
+        169,
+        170
+      ]
+    },
+    {
+      "bean_index": 30,
+      "class": "Light",
+      "bbox": [
+        278,
+        302,
+        210,
+        212
+      ]
+    },
+    {
+      "bean_index": 31,
+      "class": "Medium",
+      "bbox": [
+        338,
+        77,
+        151,
+        128
+      ]
+    },
+    {
+      "bean_index": 32,
+      "class": "Medium",
+      "bbox": [
+        514,
+        558,
+        153,
+        146
+      ]
+    },
+    {
+      "bean_index": 33,
+      "class": "Medium",
+      "bbox": [
+        169,
+        94,
+        133,
+        127
+      ]
+    },
+    {
+      "bean_index": 34,
+      "class": "Medium",
+      "bbox": [
+        302,
+        370,
+        193,
+        193
+      ]
+    },
+    {
+      "bean_index": 35,
+      "class": "Medium",
+      "bbox": [
+        391,
+        141,
+        132,
+        155
+      ]
+    },
+    {
+      "bean_index": 36,
+      "class": "Medium",
+      "bbox": [
+        583,
+        205,
+        120,
+        149
+      ]
+    },
+    {
+      "bean_index": 37,
+      "class": "Medium",
+      "bbox": [
+        409,
+        590,
+        164,
+        150
+      ]
+    }
+  ]
+}

@@ -1,0 +1,452 @@
+{
+  "bed_id": "bed_019",
+  "image_file": "bed_019.jpg",
+  "target_class": "Medium",
+  "total_beans": 43,
+  "counts": {
+    "Dark": 2,
+    "Green": 2,
+    "Light": 4,
+    "Medium": 35
+  },
+  "percentages": {
+    "Dark": 4.65,
+    "Green": 4.65,
+    "Light": 9.3,
+    "Medium": 81.4
+  },
+  "homogeneity_index": 81.4,
+  "status": "PERLU SORTIR (KONTAMINASI ANOMALI BIJI GREEN)",
+  "beans": [
+    {
+      "bean_index": 1,
+      "class": "Light",
+      "bbox": [
+        267,
+        507,
+        116,
+        128
+      ]
+    },
+    {
+      "bean_index": 2,
+      "class": "Medium",
+      "bbox": [
+        401,
+        314,
+        207,
+        206
+      ]
+    },
+    {
+      "bean_index": 3,
+      "class": "Medium",
+      "bbox": [
+        380,
+        244,
+        163,
+        177
+      ]
+    },
+    {
+      "bean_index": 4,
+      "class": "Medium",
+      "bbox": [
+        221,
+        444,
+        128,
+        143
+      ]
+    },
+    {
+      "bean_index": 5,
+      "class": "Medium",
+      "bbox": [
+        384,
+        476,
+        170,
+        177
+      ]
+    },
+    {
+      "bean_index": 6,
+      "class": "Medium",
+      "bbox": [
+        538,
+        404,
+        157,
+        111
+      ]
+    },
+    {
+      "bean_index": 7,
+      "class": "Medium",
+      "bbox": [
+        417,
+        113,
+        192,
+        208
+      ]
+    },
+    {
+      "bean_index": 8,
+      "class": "Medium",
+      "bbox": [
+        213,
+        209,
+        150,
+        139
+      ]
+    },
+    {
+      "bean_index": 9,
+      "class": "Green",
+      "bbox": [
+        233,
+        341,
+        168,
+        198
+      ]
+    },
+    {
+      "bean_index": 10,
+      "class": "Light",
+      "bbox": [
+        118,
+        496,
+        113,
+        161
+      ]
+    },
+    {
+      "bean_index": 11,
+      "class": "Dark",
+      "bbox": [
+        92,
+        203,
+        167,
+        181
+      ]
+    },
+    {
+      "bean_index": 12,
+      "class": "Light",
+      "bbox": [
+        249,
+        483,
+        257,
+        257
+      ]
+    },
+    {
+      "bean_index": 13,
+      "class": "Medium",
+      "bbox": [
+        72,
+        428,
+        203,
+        167
+      ]
+    },
+    {
+      "bean_index": 14,
+      "class": "Medium",
+      "bbox": [
+        185,
+        533,
+        156,
+        141
+      ]
+    },
+    {
+      "bean_index": 15,
+      "class": "Medium",
+      "bbox": [
+        181,
+        60,
+        279,
+        279
+      ]
+    },
+    {
+      "bean_index": 16,
+      "class": "Dark",
+      "bbox": [
+        521,
+        267,
+        175,
+        174
+      ]
+    },
+    {
+      "bean_index": 17,
+      "class": "Medium",
+      "bbox": [
+        339,
+        307,
+        143,
+        173
+      ]
+    },
+    {
+      "bean_index": 18,
+      "class": "Medium",
+      "bbox": [
+        284,
+        231,
+        150,
+        171
+      ]
+    },
+    {
+      "bean_index": 19,
+      "class": "Medium",
+      "bbox": [
+        437,
+        451,
+        289,
+        289
+      ]
+    },
+    {
+      "bean_index": 20,
+      "class": "Medium",
+      "bbox": [
+        580,
+        243,
+        110,
+        104
+      ]
+    },
+    {
+      "bean_index": 21,
+      "class": "Light",
+      "bbox": [
+        122,
+        273,
+        200,
+        197
+      ]
+    },
+    {
+      "bean_index": 22,
+      "class": "Medium",
+      "bbox": [
+        510,
+        318,
+        222,
+        222
+      ]
+    },
+    {
+      "bean_index": 23,
+      "class": "Medium",
+      "bbox": [
+        376,
+        165,
+        132,
+        139
+      ]
+    },
+    {
+      "bean_index": 24,
+      "class": "Medium",
+      "bbox": [
+        91,
+        227,
+        220,
+        219
+      ]
+    },
+    {
+      "bean_index": 25,
+      "class": "Green",
+      "bbox": [
+        369,
+        344,
+        253,
+        253
+      ]
+    },
+    {
+      "bean_index": 26,
+      "class": "Medium",
+      "bbox": [
+        502,
+        439,
+        152,
+        153
+      ]
+    },
+    {
+      "bean_index": 27,
+      "class": "Medium",
+      "bbox": [
+        354,
+        60,
+        181,
+        180
+      ]
+    },
+    {
+      "bean_index": 28,
+      "class": "Medium",
+      "bbox": [
+        299,
+        135,
+        130,
+        139
+      ]
+    },
+    {
+      "bean_index": 29,
+      "class": "Medium",
+      "bbox": [
+        492,
+        463,
+        189,
+        190
+      ]
+    },
+    {
+      "bean_index": 30,
+      "class": "Medium",
+      "bbox": [
+        155,
+        185,
+        200,
+        186
+      ]
+    },
+    {
+      "bean_index": 31,
+      "class": "Medium",
+      "bbox": [
+        326,
+        318,
+        213,
+        218
+      ]
+    },
+    {
+      "bean_index": 32,
+      "class": "Medium",
+      "bbox": [
+        519,
+        144,
+        140,
+        140
+      ]
+    },
+    {
+      "bean_index": 33,
+      "class": "Medium",
+      "bbox": [
+        518,
+        131,
+        217,
+        219
+      ]
+    },
+    {
+      "bean_index": 34,
+      "class": "Medium",
+      "bbox": [
+        219,
+        119,
+        170,
+        170
+      ]
+    },
+    {
+      "bean_index": 35,
+      "class": "Medium",
+      "bbox": [
+        498,
+        328,
+        233,
+        234
+      ]
+    },
+    {
+      "bean_index": 36,
+      "class": "Medium",
+      "bbox": [
+        60,
+        161,
+        211,
+        229
+      ]
+    },
+    {
+      "bean_index": 37,
+      "class": "Medium",
+      "bbox": [
+        258,
+        282,
+        236,
+        236
+      ]
+    },
+    {
+      "bean_index": 38,
+      "class": "Medium",
+      "bbox": [
+        292,
+        418,
+        172,
+        186
+      ]
+    },
+    {
+      "bean_index": 39,
+      "class": "Medium",
+      "bbox": [
+        524,
+        293,
+        155,
+        158
+      ]
+    },
+    {
+      "bean_index": 40,
+      "class": "Medium",
+      "bbox": [
+        410,
+        314,
+        232,
+        232
+      ]
+    },
+    {
+      "bean_index": 41,
+      "class": "Medium",
+      "bbox": [
+        378,
+        590,
+        155,
+        146
+      ]
+    },
+    {
+      "bean_index": 42,
+      "class": "Medium",
+      "bbox": [
+        380,
+        109,
+        173,
+        172
+      ]
+    },
+    {
+      "bean_index": 43,
+      "class": "Medium",
+      "bbox": [
+        330,
+        249,
+        216,
+        216
+      ]
+    }
+  ]
+}
